@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# secrets stay on your computer and on Vercel, never in GitHub
 .env*
+!.env.example
 
 # vercel
 .vercel
