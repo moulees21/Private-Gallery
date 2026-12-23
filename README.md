@@ -2,6 +2,12 @@
 
 A private photo website for a small circle of friends and family. Each person only sees their own photos.
 
+## Scan to open Loom
+
+<img src="docs/loom-qr.png" alt="QR code to open Loom" width="260">
+
+https://loom-memories.vercel.app
+
 ## Run it on your computer
 
 ```bash
