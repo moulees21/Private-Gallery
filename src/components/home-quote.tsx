@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
+import { currentVisit, subscribeVisit } from "@/lib/visit";
 
 const QUOTES = [
   "The little moments were the big ones all along.",
@@ -17,32 +18,34 @@ const QUOTES = [
   "Slow down. This is one you will want to remember.",
 ];
 
-// Chosen once per visit, then the next one on the following visit.
-let chosen: string | null = null;
-let finished = false;
-function quoteForThisVisit() {
-  if (chosen === null) {
-    const next = Number(localStorage.getItem("pg-quote") ?? -1) + 1;
-    localStorage.setItem("pg-quote", String(next % QUOTES.length));
-    chosen = QUOTES[next % QUOTES.length];
+/** Seconds between letters. */
+const STEP = 0.08;
+
+const chosen = new Map<number, string>();
+
+/** The next quote in the list each time the app is opened. */
+function quoteFor(visit: number) {
+  let quote = chosen.get(visit);
+  if (!quote) {
+    const next = (Number(localStorage.getItem("pg-quote") ?? -1) + 1) % QUOTES.length;
+    localStorage.setItem("pg-quote", String(next));
+    quote = QUOTES[next];
+    chosen.set(visit, quote);
   }
-  return chosen;
+  return quote;
 }
 
-const noChange = () => () => {};
-
-/** A quote that writes itself in a small wave, rests, and fades the same way. */
+/** A quote that writes itself, then stays and keeps waving gently. */
 export function HomeQuote() {
-  const quote = useSyncExternalStore(noChange, quoteForThisVisit, () => "");
-  const [done, setDone] = useState(finished);
-  const step = 0.07;
-  const written = quote.length * step + 0.7;
+  const visit = useSyncExternalStore(subscribeVisit, currentVisit, () => -1);
+  // While the page is out of sight, keep showing the last quote.
+  const quote = visit >= 0 ? quoteFor(visit) : (Array.from(chosen.values()).pop() ?? "");
   let index = 0;
 
   return (
-    <div className="flex min-h-16 w-full max-w-xs items-center justify-center text-center lg:min-h-40">
-      {!done && quote && (
-        <p className="font-hand text-xl leading-7 lg:text-3xl lg:leading-10">
+    <div className="flex min-h-16 w-full max-w-xs items-center justify-center px-2 text-center lg:min-h-40">
+      {quote && (
+        <p key={quote} className="font-hand text-xl leading-7 lg:text-3xl lg:leading-10">
           <span className="sr-only">{quote}</span>
           <span aria-hidden>
             {quote.split(" ").map((word, w) => (
@@ -50,22 +53,8 @@ export function HomeQuote() {
                 <span className="inline-block">
                   {Array.from(word, (char) => {
                     const i = index++;
-                    const last = i === quote.replaceAll(" ", "").length - 1;
                     return (
-                      <span
-                        key={i}
-                        className="quote-char"
-                        style={{ "--in": `${i * step}s`, "--out": `${written + 3 + i * 0.03}s` } as React.CSSProperties}
-                        onAnimationEnd={
-                          last
-                            ? (e) => {
-                                if (e.animationName !== "quote-out") return;
-                                finished = true;
-                                setDone(true);
-                              }
-                            : undefined
-                        }
-                      >
+                      <span key={i} className="quote-char" style={{ "--in": `${i * STEP}s` } as React.CSSProperties}>
                         {char}
                       </span>
                     );

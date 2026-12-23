@@ -198,18 +198,17 @@ body {
 .quote-char {
   display: inline-block;
   animation:
-    quote-in 0.7s ease-out var(--in) both,
-    quote-out 0.9s ease-in var(--out) forwards;
+    quote-in 0.7s ease-out var(--in) backwards,
+    quote-wave 3.2s ease-in-out calc(var(--in) + 0.7s) infinite;
 }
 @keyframes quote-in {
   0% { opacity: 0; transform: translateY(8px); }
-  60% { transform: translateY(-4px); }
+  60% { opacity: 1; transform: translateY(-4px); }
   100% { opacity: 1; transform: translateY(0); }
 }
-@keyframes quote-out {
-  0% { opacity: 1; transform: translateY(0); }
-  40% { transform: translateY(-4px); }
-  100% { opacity: 0; transform: translateY(8px); }
+@keyframes quote-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
 
 .shooting {
@@ -237,6 +236,53 @@ body {
   from { transform: translate(-140px, 0) rotate(14deg); opacity: 0; }
   10%, 85% { opacity: 1; }
   to { transform: translate(100vw, 25vw) rotate(14deg); opacity: 0; }
+}
+
+.music-note {
+  position: absolute;
+  bottom: -2rem;
+  opacity: 0;
+  color: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  animation-name: note-float;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes note-float {
+  0% { transform: translate(0, 0) rotate(-8deg); opacity: 0; }
+  15% { opacity: 0.45; }
+  50% { transform: translate(18px, -6rem) rotate(10deg); }
+  80% { opacity: 0.3; }
+  100% { transform: translate(-6px, -13rem) rotate(-6deg); opacity: 0; }
+}
+
+/* ---------- solar system ---------- */
+.sun {
+  position: absolute;
+  inset: 40%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff7d6, #fbbf24 55%, #f97316);
+  box-shadow: 0 0 18px 6px rgb(251 191 36 / 0.55), 0 0 48px 16px rgb(249 115 22 / 0.25);
+}
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(var(--start));
+  animation: orbit linear infinite;
+}
+.planet {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: inset -2px -2px 4px rgb(0 0 0 / 0.35);
+}
+@keyframes orbit {
+  from { transform: translate(-50%, -50%) rotate(var(--start)); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--start) + 360deg)); }
 }
 
 /* ---------- paper notes ---------- */
@@ -301,5 +347,6 @@ body {
   .strip-run span { animation: none; }
   .roller { perspective: none; }
   .quote-char { animation: none; }
-  .shooting { display: none; }
+  .shooting, .music-note { display: none; }
+  .orbit { animation: none; }
 }

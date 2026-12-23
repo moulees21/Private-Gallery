@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Stars } from "@/components/background";
+import { markIntroDone } from "@/lib/visit";
 
 /** Twilight door animation. Plays once per browser session. */
 export function Intro() {
@@ -15,6 +16,11 @@ export function Intro() {
     const timer = setTimeout(() => setDone(true), quick || still ? 0 : 4200);
     return () => clearTimeout(timer);
   }, []);
+
+  // Home animations wait for this, so nothing plays behind the intro.
+  useEffect(() => {
+    if (done) markIntroDone();
+  }, [done]);
 
   if (done) return null;
 

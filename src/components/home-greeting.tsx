@@ -10,8 +10,8 @@ function greeting(hour: number) {
   return "Good evening";
 }
 
-/** Greeting for the time of day and the number of saved photos. */
-export function GreetingCard() {
+/** The home title: a greeting for the time of day and the number of saved photos. */
+export function HomeGreeting() {
   const { profile } = useGallery();
   const [hello, setHello] = useState("Hello");
   const [count, setCount] = useState<number | null>(null);
@@ -28,15 +28,12 @@ export function GreetingCard() {
   }, []);
 
   return (
-    <aside className="w-full max-w-xs rounded-3xl border border-ink/10 bg-card/70 px-4 py-2.5 text-center lg:p-5 shadow-xl">
-      <p className="text-lg font-semibold break-words">{hello}{profile.name ? `, ${profile.name}` : ""}</p>
-      {count !== null && (
-        <p className="text-sm text-ink/80 lg:mt-2">
-          {count === 0 ? "Your first memory is waiting." : (
-            <><span className="mr-1.5 text-lg font-semibold text-accent lg:mr-0 lg:block lg:text-3xl">{count}</span>{count === 1 ? "memory saved" : "memories saved"}</>
-          )}
-        </p>
-      )}
-    </aside>
+    <header className="px-14 text-center">
+      <p className="text-sm font-medium tracking-wide text-accent">Private Gallery</p>
+      <h1 className="mt-1 text-2xl font-semibold break-words">{hello}{profile.name ? `, ${profile.name}` : ""}</h1>
+      <p className="min-h-5 text-sm text-ink/70">
+        {count === null ? "" : count === 0 ? "Your first memory is waiting." : `${count} ${count === 1 ? "memory" : "memories"} saved`}
+      </p>
+    </header>
   );
 }
