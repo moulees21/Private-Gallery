@@ -51,7 +51,7 @@ async function showBirthday() {
   const saved = await (await caches.open("pg-user")).match("/pg-user-id");
   const userId = saved ? await saved.text() : "";
   await self.registration.showNotification("Happy birthday! 🎂", {
-    body: `${self.pgBirthday.pick(userId, new Date().getFullYear())} With love, Mouleeswaran`,
+    body: `${self.pgBirthday.pick(userId, new Date().getFullYear())} Warm wishes from Mouleeswaran.`,
     icon: "/icons/icon-192.png",
     badge: "/icons/icon-192.png",
     tag: "birthday",
