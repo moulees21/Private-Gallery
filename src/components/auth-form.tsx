@@ -11,7 +11,7 @@ type Mode = "login" | "signup" | "forgot" | "reset";
 
 const TITLES: Record<Mode, [string, string, string]> = {
   login: ["Welcome back", "Log in to see your photos.", "Log in"],
-  signup: ["Create your gallery", "Your photos are visible only to you.", "Sign up"],
+  signup: ["Join Loom", "Your photos are visible only to you.", "Sign up"],
   forgot: ["Forgot password", "We will email you a reset link.", "Send reset link"],
   reset: ["New password", "Choose a new password.", "Save password"],
 };
@@ -83,7 +83,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   return (
     <main className="flex flex-1 items-center justify-center px-5 py-20">
       <section className="rise w-full max-w-sm rounded-3xl bg-card/90 p-7 shadow-2xl">
-        <p className="text-sm font-medium tracking-wide text-accent">Private Gallery</p>
+        <p className="text-sm font-medium tracking-wide text-accent">Loom</p>
         <h1 className="mt-2 text-2xl font-semibold">{title}</h1>
         <p className="mt-1 text-sm text-ink/75">{intro}</p>
 

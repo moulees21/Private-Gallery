@@ -30,6 +30,7 @@ export function BirthdayGreeting() {
         <h2 className="mt-4 text-2xl font-semibold">Happy birthday{profile.name ? `, ${profile.name}` : ""}!</h2>
         <p className="mt-3 leading-7">{birthdayWish(userId, year)}</p>
         <p className="mt-3 text-sm text-ink/75">Warm wishes from Mouleeswaran</p>
+        <p className="mt-1 text-xs font-medium tracking-wide text-accent">Loom</p>
         <button type="button" autoFocus className="btn mt-6" onClick={() => { localStorage.setItem(key, "1"); setShow(false); }}>
           Thank you
         </button>

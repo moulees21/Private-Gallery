@@ -1,4 +1,4 @@
-# Private Gallery
+# Loom
 
 A private photo website for a small circle of friends and family. Each person only sees their own photos.
 

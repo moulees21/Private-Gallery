@@ -7,7 +7,7 @@ importScripts("/wishes.js");
 const CACHE = "pg-" + (new URL(self.location.href).searchParams.get("v") || "dev");
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/offline.html", "/icons/icon-192.png"])));
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/offline.html", "/icons/loom-v2-192.png"])));
 });
 
 self.addEventListener("activate", (event) => {
@@ -50,10 +50,10 @@ self.addEventListener("fetch", (event) => {
 async function showBirthday() {
   const saved = await (await caches.open("pg-user")).match("/pg-user-id");
   const userId = saved ? await saved.text() : "";
-  await self.registration.showNotification("Happy birthday! 🎂", {
+  await self.registration.showNotification("Happy birthday from Loom! 🎂", {
     body: `${self.pgBirthday.pick(userId, new Date().getFullYear())} Warm wishes from Mouleeswaran.`,
-    icon: "/icons/icon-192.png",
-    badge: "/icons/icon-192.png",
+    icon: "/icons/loom-v2-192.png",
+    badge: "/icons/loom-v2-badge.png",
     tag: "birthday",
   });
 }

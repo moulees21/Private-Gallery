@@ -16,12 +16,12 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Private Gallery",
+  title: "Loom",
   description:
     "A private photo gallery for a small circle of friends and family. Each person only sees their own photos.",
-  applicationName: "Private Gallery",
-  appleWebApp: { capable: true, title: "Gallery", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  applicationName: "Loom",
+  appleWebApp: { capable: true, title: "Loom", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icons/loom-v2-192.png", apple: "/icons/loom-v2-apple-touch.png" },
   robots: { index: false, follow: false },
 };
 

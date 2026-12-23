@@ -29,7 +29,7 @@ export function HomeGreeting() {
 
   return (
     <header className="px-14 text-center">
-      <p className="text-sm font-medium tracking-wide text-accent">Private Gallery</p>
+      <p className="text-sm font-medium tracking-wide text-accent">Loom</p>
       <h1 className="mt-1 text-2xl font-semibold break-words">{hello}{profile.name ? `, ${profile.name}` : ""}</h1>
       <p className="min-h-5 text-sm text-ink/70">
         {count === null ? "" : count === 0 ? "Your first memory is waiting." : `${count} ${count === 1 ? "memory" : "memories"} saved`}
