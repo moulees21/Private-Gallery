@@ -41,6 +41,11 @@ Copy `.env.example` to `.env.local` and paste your values. `.env.local` is ignor
 
 `vercel.json` runs the check daily at 02:30 UTC (about 8 am in India).
 
+## Trash
+
+Run `supabase/trash.sql` once in the SQL Editor before using this version. Deleted photos stay in Trash
+(menu → Trash) until deleted forever. Deleting a whole folder skips Trash.
+
 ## About folder passwords
 
 A folder password locks the folder inside the app. Photos are protected between accounts by Supabase

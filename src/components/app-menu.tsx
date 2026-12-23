@@ -57,6 +57,7 @@ export function AppMenu() {
                   <Link className={item} href="/profile">👤 Profile</Link>
                   <Link className={item} href="/settings">⚙️ Settings</Link>
                   <Link className={item} href="/library">🖼️ Library</Link>
+                  <Link className={item} href="/trash">🗑️ Trash</Link>
                 </>
               )}
               <button type="button" className={item} onClick={downloadApp}>⬇️ Download App</button>

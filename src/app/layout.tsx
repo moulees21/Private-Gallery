@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import { AppMenu } from "@/components/app-menu";
 import { Background } from "@/components/background";
 import { Intro } from "@/components/intro";
@@ -10,6 +10,8 @@ import { ThemePicker } from "@/components/theme-picker";
 import { BOOT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
 
+// Handwriting for the home quote and paper notes.
+const hand = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
@@ -27,7 +29,7 @@ export const viewport: Viewport = { themeColor: "#0F172A" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${hand.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>

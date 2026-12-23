@@ -1,10 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Modal } from "@/components/modal";
 import { useGallery } from "@/components/providers/gallery";
-import { deletePhoto, movePhoto } from "@/lib/photos";
+import { PaperBall, PaperNote } from "@/components/paper-note";
+import { movePhoto, setTrashed } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/client";
 import type { Photo } from "@/lib/types";
 
@@ -14,13 +14,13 @@ type Panel = "note" | "move" | "delete" | null;
 export function PhotoCard({
   photo,
   onChanged,
-  onFavourite,
+  onPatch,
 }: {
   photo: Photo;
   onChanged: () => Promise<void>;
-  onFavourite: (id: string, value: boolean) => void;
+  onPatch: (id: string, changes: Partial<Photo>) => void;
 }) {
-  const { userId, folders } = useGallery();
+  const { folders } = useGallery();
   const [panel, setPanel] = useState<Panel>(null);
   const [favourite, setFavourite] = useState(photo.is_favourite);
   const [hearts, setHearts] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -37,7 +37,7 @@ export function PhotoCard({
     setFavourite(value);
     const { error } = await createClient().from("photos").update({ is_favourite: value }).eq("id", photo.id);
     if (error) setFavourite(!value);
-    else onFavourite(photo.id, value);
+    else onPatch(photo.id, { is_favourite: value });
   }
 
   function onTap(e: React.PointerEvent<HTMLDivElement>) {
@@ -65,20 +65,6 @@ export function PhotoCard({
     setBusy(false);
   }
 
-  function saveNote(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const text = String(form.get("text")).trim();
-    const note_date = String(form.get("date")) || null;
-    void run(async () => {
-      const table = createClient().from("notes");
-      const { error } = text
-        ? await table.upsert({ photo_id: photo.id, user_id: userId, text, note_date }, { onConflict: "photo_id" })
-        : await table.delete().eq("photo_id", photo.id);
-      if (error) throw new Error("Could not save the note.");
-    });
-  }
-
   return (
     <figure className="relative flex h-full w-full flex-col rounded-2xl bg-white p-2.5 pb-0 text-slate-900 shadow-2xl">
       <div className="relative min-h-0 flex-1 overflow-hidden rounded-lg bg-slate-200 select-none" onPointerUp={onTap}>
@@ -97,8 +83,8 @@ export function PhotoCard({
           )),
         )}
         {hasNote && (
-          <button type="button" onClick={() => setPanel("note")} onPointerUp={(e) => e.stopPropagation()} aria-label="Read the note on this photo" className="absolute top-0 right-3 cursor-pointer text-3xl drop-shadow">
-            🔖
+          <button type="button" onClick={() => setPanel("note")} onPointerUp={(e) => e.stopPropagation()} aria-label="Read the note on this photo" className="ball-settle absolute top-1 right-1 flex size-12 cursor-pointer items-center justify-center">
+            <PaperBall className="size-10" />
           </button>
         )}
       </div>
@@ -109,7 +95,7 @@ export function PhotoCard({
             [favourite ? "❤️" : "🤍", favourite ? "Remove from favourites" : "Add to favourites", () => void saveFavourite(!favourite)],
             ["📝", hasNote ? "Read note" : "Add note", () => setPanel("note")],
             ["📂", "Move to another folder", () => setPanel("move")],
-            ["🗑️", "Delete photo", () => setPanel("delete")],
+            ["🗑️", "Move to Trash", () => setPanel("delete")],
           ].map(([icon, label, action]) => (
             <button key={label as string} type="button" aria-label={label as string} title={label as string} onClick={action as () => void} className="size-11 cursor-pointer text-lg">
               {icon as string}
@@ -118,34 +104,13 @@ export function PhotoCard({
         </span>
       </figcaption>
 
-      <AnimatePresence>
-        {panel === "note" && (
-          <motion.aside
-            aria-label="Private note"
-            initial={{ x: "105%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "105%" }}
-            transition={{ type: "tween", duration: 0.25 }}
-            className="absolute inset-y-0 right-0 z-10 w-[85%] overflow-y-auto rounded-2xl bg-card p-4 text-ink shadow-2xl"
-          >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-semibold">Private note</h3>
-              <button type="button" className="icon-btn" aria-label="Close note" onClick={() => setPanel(null)}>✕</button>
-            </div>
-            <form onSubmit={saveNote} className="space-y-3">
-              <label className="label">Date
-                <input className="field" type="date" name="date" defaultValue={photo.notes?.note_date ?? ""} />
-              </label>
-              <label className="label">What happened
-                <textarea className="field min-h-32 py-2" name="text" maxLength={2000} defaultValue={photo.notes?.text ?? ""} />
-              </label>
-              <p role="status" className="text-sm">{error}</p>
-              <button className="btn w-full" disabled={busy}>Save note</button>
-              <p className="text-xs text-ink/70">Save with an empty box to remove the note.</p>
-            </form>
-          </motion.aside>
-        )}
-      </AnimatePresence>
+      {panel === "note" && (
+        <PaperNote
+          photo={photo}
+          onSaved={(note) => onPatch(photo.id, { notes: note })}
+          onClose={() => setPanel(null)}
+        />
+      )}
 
       {panel === "move" && (
         <Modal title="Move photo to" onClose={() => setPanel(null)}>
@@ -160,10 +125,10 @@ export function PhotoCard({
         </Modal>
       )}
       {panel === "delete" && (
-        <Modal title="Delete photo?" onClose={() => setPanel(null)}>
-          <p className="mb-4 text-sm">The photo and its note are removed for good.</p>
+        <Modal title="Move to Trash?" onClose={() => setPanel(null)}>
+          <p className="mb-4 text-sm">You can restore the photo and its note from Trash in the menu.</p>
           <p role="status" className="text-sm">{error}</p>
-          <button type="button" className="btn w-full" disabled={busy} onClick={() => run(() => deletePhoto(photo))}>Delete</button>
+          <button type="button" className="btn w-full" disabled={busy} onClick={() => run(() => setTrashed(photo, true))}>Move to Trash</button>
         </Modal>
       )}
     </figure>

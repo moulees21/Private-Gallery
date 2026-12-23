@@ -24,6 +24,8 @@ export type Photo = {
   folder_id: string;
   storage_path: string;
   is_favourite: boolean;
+  /** Set while the photo is in Trash. */
+  deleted_at: string | null;
   created_at: string;
   /** notes.photo_id is unique, so PostgREST returns one object or null. */
   notes: Note | null;

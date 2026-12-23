@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PasswordInput } from "@/components/password-input";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup" | "forgot" | "reset";
@@ -103,16 +104,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </label>
           )}
           {mode !== "forgot" && (
-            <label className="label">Password
-              <input
-                className="field"
-                name="password"
-                type="password"
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                required
-                minLength={mode === "login" ? undefined : 8}
-              />
-            </label>
+            <PasswordInput
+              label="Password"
+              name="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              required
+              minLength={mode === "login" ? undefined : 8}
+            />
           )}
           <p role="status" className="min-h-5 text-sm text-ink">{message}</p>
           <button className="btn w-full" disabled={busy}>{busy ? "Please wait…" : action}</button>

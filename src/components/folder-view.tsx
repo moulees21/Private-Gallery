@@ -34,7 +34,7 @@ export function FolderView() {
 function FolderPhotos({ folder }: { folder: Folder }) {
   const { userId, setPickingFiles } = useGallery();
   const router = useRouter();
-  const { photos, error, reload, setFavourite } = usePhotos(folder.id);
+  const { photos, error, reload, patch } = usePhotos(folder.id);
   const [settings, setSettings] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number; part: number } | null>(null);
   const [problems, setProblems] = useState<string[]>([]);
@@ -75,7 +75,7 @@ function FolderPhotos({ folder }: { folder: Folder }) {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 pb-16">
+    <main className="fade-in mx-auto flex w-full max-w-2xl flex-1 flex-col pt-3 pb-16">
       <header className="flex items-center gap-1.5 pr-16 pl-3 sm:gap-2">
         <Link href="/" className="icon-btn" aria-label="Back to home">←</Link>
         <h1 className="min-w-0 flex-1 truncate text-xl font-semibold">{folder.emoji} {folder.name}</h1>
@@ -115,7 +115,7 @@ function FolderPhotos({ folder }: { folder: Folder }) {
         </div>
       ) : (
         <div className="mt-2">
-          <Roller photos={photos} onChanged={reload} onFavourite={setFavourite} />
+          <Roller photos={photos} onChanged={reload} onPatch={patch} />
         </div>
       )}
 

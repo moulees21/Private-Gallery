@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/modal";
+import { PasswordInput } from "@/components/password-input";
 import { useGallery } from "@/components/providers/gallery";
 import { hashPassword } from "@/lib/password";
 import { removeFiles } from "@/lib/photos";
@@ -23,7 +24,8 @@ export function FolderForm({
   const { userId, folders, reload, unlock } = useGallery();
   const [emoji, setEmoji] = useState(folder?.emoji ?? EMOJIS[0]);
   const [removePassword, setRemovePassword] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  /** Set once the person asks to delete, with the number of photos that would be lost. */
+  const [confirmDelete, setConfirmDelete] = useState<{ total: number; trashed: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -66,6 +68,17 @@ export function FolderForm({
     });
   }
 
+  function askDelete() {
+    if (!folder) return;
+    void run(async () => {
+      const count = () => createClient().from("photos").select("id", { count: "exact", head: true }).eq("folder_id", folder.id);
+      const [all, trashed] = await Promise.all([count(), count().not("deleted_at", "is", null)]);
+      if (all.error || trashed.error) throw new Error("Could not check the folder. Please try again.");
+      setConfirmDelete({ total: all.count ?? 0, trashed: trashed.count ?? 0 });
+      setBusy(false);
+    });
+  }
+
   function destroy() {
     if (!folder) return;
     void run(async () => {
@@ -100,9 +113,12 @@ export function FolderForm({
             <button key={e} type="button" onClick={() => setEmoji(e)} aria-pressed={e === emoji} className="size-10 cursor-pointer rounded-xl text-xl aria-pressed:bg-accent/40">{e}</button>
           ))}
         </div>
-        <label className="label">{folder?.password_hash ? "New password (leave empty to keep)" : "Password (optional)"}
-          <input className="field" name="password" type="password" autoComplete="new-password" minLength={4} />
-        </label>
+        <PasswordInput
+          label={folder?.password_hash ? "New password (leave empty to keep)" : "Password (optional)"}
+          name="password"
+          autoComplete="new-password"
+          minLength={4}
+        />
         {folder?.password_hash && !requiresPassword(folder) && (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={removePassword} onChange={(e) => setRemovePassword(e.target.checked)} /> Remove the password
@@ -115,11 +131,19 @@ export function FolderForm({
         <div className="mt-4 border-t border-ink/15 pt-4">
           {confirmDelete ? (
             <>
-              <p className="mb-3 text-sm">Delete “{folder.name}” and every photo in it? This cannot be undone.</p>
-              <button type="button" className="btn-ghost w-full" disabled={busy} onClick={destroy}>Yes, delete everything</button>
+              <div role="alert" className="mb-3 rounded-2xl border-2 border-red-500 p-3 text-sm leading-6">
+                <p className="font-semibold">⚠️ This is permanent. It does not go to Trash.</p>
+                <p>
+                  Deleting “{folder.name}” removes {confirmDelete.total} {confirmDelete.total === 1 ? "photo" : "photos"} and their notes forever
+                  {confirmDelete.trashed > 0 ? `, including ${confirmDelete.trashed} already in Trash` : ""}.
+                </p>
+                <p>To keep any, move them to another folder first.</p>
+              </div>
+              <button type="button" className="btn-ghost w-full" disabled={busy} onClick={destroy}>Delete forever</button>
+              <button type="button" className="btn mt-2 w-full" disabled={busy} onClick={() => setConfirmDelete(null)}>Keep the folder</button>
             </>
           ) : (
-            <button type="button" className="btn-ghost w-full" onClick={() => setConfirmDelete(true)}>Delete folder</button>
+            <button type="button" className="btn-ghost w-full" disabled={busy} onClick={askDelete}>Delete folder</button>
           )}
         </div>
       )}

@@ -72,16 +72,17 @@ export async function uploadPhoto(
 }
 
 /** Loads the signed-in person's photos with notes and short-lived signed URLs. */
-export async function fetchPhotos(filter: { folderId?: string } = {}): Promise<Photo[]> {
+export async function fetchPhotos(filter: { folderId?: string; trashed?: boolean } = {}): Promise<Photo[]> {
   const supabase = createClient();
   const rows: Omit<Photo, "url">[] = [];
   for (let from = 0; ; from += 1000) {
     let query = supabase
       .from("photos")
       .select("*, notes(id, photo_id, text, note_date)")
-      .order("created_at", { ascending: false })
+      .order(filter.trashed ? "deleted_at" : "created_at", { ascending: false })
       .order("id")
       .range(from, from + 999);
+    query = filter.trashed ? query.not("deleted_at", "is", null) : query.is("deleted_at", null);
     if (filter.folderId) query = query.eq("folder_id", filter.folderId);
     const { data, error } = await query;
     if (error) throw new Error("Could not load your photos.");
@@ -104,6 +105,16 @@ export async function removeFiles(paths: string[]) {
   if (error) throw new Error("Could not delete the file.");
 }
 
+/** Moving to Trash keeps the file and the note, so the photo can come back. */
+export async function setTrashed(photo: Photo, trashed: boolean) {
+  const { error } = await createClient()
+    .from("photos")
+    .update({ deleted_at: trashed ? new Date().toISOString() : null })
+    .eq("id", photo.id);
+  if (error) throw new Error(trashed ? "Could not move the photo to Trash." : "Could not restore the photo.");
+}
+
+/** Removes the file and the row for good. The note goes with the row. */
 export async function deletePhoto(photo: Photo) {
   await removeFiles([photo.storage_path]);
   const { error } = await createClient().from("photos").delete().eq("id", photo.id);

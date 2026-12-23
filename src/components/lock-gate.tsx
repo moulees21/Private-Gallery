@@ -2,10 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { PasswordInput } from "@/components/password-input";
 import { useGallery } from "@/components/providers/gallery";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
 import type { Folder } from "@/lib/types";
+
+function shake(element: HTMLElement) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const x = [0, -14, 12, -9, 6, -3, 0];
+  element.animate(x.map((v) => ({ transform: `translateX(${v}px)` })), { duration: 450, easing: "ease-out" });
+}
 
 /** Asks for a folder password, or creates one the first time. */
 export function LockGate({ folder }: { folder: Folder }) {
@@ -27,7 +34,10 @@ export function LockGate({ folder }: { folder: Folder }) {
       if (forgot) {
         // Proving the account password lets the owner reset a forgotten folder password.
         const check = await supabase.auth.signInWithPassword({ email, password });
-        if (check.error) throw new Error("That is not your account password.");
+        if (check.error) {
+          shake(formElement);
+          throw new Error("That is not your account password.");
+        }
         const { error } = await supabase.from("folders").update({ password_hash: null }).eq("id", folder.id);
         if (error) throw new Error("Could not reset the password.");
         await reload();
@@ -42,6 +52,7 @@ export function LockGate({ folder }: { folder: Folder }) {
       } else if (await verifyPassword(password, folder.password_hash!)) {
         unlock(folder.id);
       } else {
+        shake(formElement);
         throw new Error("Wrong password.");
       }
     } catch (e) {
@@ -58,14 +69,17 @@ export function LockGate({ folder }: { folder: Folder }) {
         <p className="text-sm text-ink/75">
           {forgot ? "Enter your account password to set a new folder password." : creating ? "Create a password for this folder." : "Enter the folder password."}
         </p>
-        <label className="label text-left">{forgot ? "Account password" : "Folder password"}
-          <input className="field" name="password" type="password" required autoFocus minLength={creating && !forgot ? 4 : undefined} autoComplete={forgot ? "current-password" : "off"} />
-        </label>
-        {creating && !forgot && (
-          <label className="label text-left">Repeat password
-            <input className="field" name="confirm" type="password" required autoComplete="off" />
-          </label>
-        )}
+        <div className="space-y-4 text-left">
+          <PasswordInput
+            label={forgot ? "Account password" : "Folder password"}
+            name="password"
+            required
+            autoFocus
+            minLength={creating && !forgot ? 4 : undefined}
+            autoComplete={forgot ? "current-password" : "off"}
+          />
+          {creating && !forgot && <PasswordInput label="Repeat password" name="confirm" required autoComplete="off" />}
+        </div>
         <p role="status" className="min-h-5 text-sm">{error}</p>
         <button className="btn w-full" disabled={busy}>{forgot ? "Continue" : creating ? "Create password" : "Unlock"}</button>
         <div className="flex justify-between text-sm">

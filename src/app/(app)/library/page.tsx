@@ -1,8 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useState } from "react";
-import { Modal } from "@/components/modal";
-import { PhotoCard } from "@/components/photo-card";
+import { AnimatePresence } from "framer-motion";
+import { PhotoViewer, type Origin } from "@/components/photo-viewer";
 import { useGallery } from "@/components/providers/gallery";
 import { usePhotos } from "@/components/use-photos";
 import { isProtected, type Photo } from "@/lib/types";
@@ -18,9 +18,10 @@ function onThisDay(photo: Photo, now = new Date()) {
 
 export default function Library() {
   const { folders, unlocked } = useGallery();
-  const { photos, error, reload, setFavourite } = usePhotos();
+  const { photos, error, reload, patch } = usePhotos();
   const [tab, setTab] = useState<(typeof TABS)[number]>("All photos");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<Origin | null>(null);
   useLayoutEffect(() => () => setOpenId(null), []);
 
   const hidden = new Set(folders.filter((f) => isProtected(f) && !unlocked.has(f.id)).map((f) => f.id));
@@ -48,7 +49,10 @@ export default function Library() {
         <ul className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4">
           {shown.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => setOpenId(p.id)} className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card">
+              <button type="button" onClick={(e) => {
+                  setOrigin(e.currentTarget.getBoundingClientRect());
+                  setOpenId(p.id);
+                }} className="relative block aspect-square w-full cursor-pointer overflow-hidden rounded-2xl bg-card">
                 {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
                 <img src={p.url} alt={`Photo from ${new Date(p.created_at).toLocaleDateString()}`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               </button>
@@ -57,13 +61,9 @@ export default function Library() {
           ))}
         </ul>
       )}
-      {open && (
-        <Modal title="Photo" onClose={() => setOpenId(null)}>
-          <div className="h-[60dvh]">
-            <PhotoCard key={open.id} photo={open} onChanged={reload} onFavourite={setFavourite} />
-          </div>
-        </Modal>
-      )}
+      <AnimatePresence>
+        {open && <PhotoViewer key={open.id} photo={open} origin={origin} onClose={() => setOpenId(null)} onChanged={reload} onPatch={patch} />}
+      </AnimatePresence>
     </main>
   );
 }

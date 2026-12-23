@@ -24,6 +24,7 @@
   --color-ink: var(--ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-hand: var(--font-caveat), cursive;
 }
 
 body {
@@ -190,6 +191,105 @@ body {
 @keyframes lock { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(2.6); } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; } }
 
+/* ---------- small animations ---------- */
+.fade-in { animation: fade-in 0.35s ease-out both; }
+@keyframes fade-in { from { opacity: 0; } }
+
+.quote-char {
+  display: inline-block;
+  animation:
+    quote-in 0.7s ease-out var(--in) both,
+    quote-out 0.9s ease-in var(--out) forwards;
+}
+@keyframes quote-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  60% { transform: translateY(-4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes quote-out {
+  0% { opacity: 1; transform: translateY(0); }
+  40% { transform: translateY(-4px); }
+  100% { opacity: 0; transform: translateY(8px); }
+}
+
+.shooting {
+  position: fixed;
+  left: 0;
+  z-index: -1;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--star));
+  pointer-events: none;
+  animation: shoot 3.6s linear both;
+}
+.shooting-head {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--star);
+  box-shadow: 0 0 14px 5px color-mix(in srgb, var(--star) 70%, transparent), 0 0 30px 10px var(--accent);
+}
+@keyframes shoot {
+  from { transform: translate(-140px, 0) rotate(14deg); opacity: 0; }
+  10%, 85% { opacity: 1; }
+  to { transform: translate(100vw, 25vw) rotate(14deg); opacity: 0; }
+}
+
+/* ---------- paper notes ---------- */
+.paper {
+  position: relative;
+  flex-shrink: 0;
+  width: min(100%, 26rem);
+  height: min(34rem, 88dvh);
+  padding: 1rem 1.25rem;
+  color: #3b2f1e;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.5rem;
+  background: radial-gradient(circle at 20% 10%, #fffdf6, transparent 60%), linear-gradient(160deg, #fbf5e6, #f1e7cf);
+  box-shadow: inset 0 0 40px rgb(120 95 50 / 0.18);
+}
+.paper-creases {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background:
+    linear-gradient(115deg, transparent 30%, rgb(90 70 40 / 0.35) 31%, transparent 46%),
+    linear-gradient(245deg, transparent 40%, rgb(255 255 255 / 0.9) 41%, rgb(90 70 40 / 0.25) 43%, transparent 58%),
+    linear-gradient(20deg, transparent 55%, rgb(90 70 40 / 0.3) 56%, transparent 70%),
+    linear-gradient(170deg, transparent 62%, rgb(255 255 255 / 0.8) 63%, transparent 76%);
+}
+.paper-lines {
+  background: repeating-linear-gradient(transparent 0 2.1rem, rgb(80 110 160 / 0.3) 2.1rem calc(2.1rem + 1px), transparent calc(2.1rem + 1px) 2.2rem) local;
+  line-height: 2.2rem;
+}
+.paper input { color-scheme: light; }
+.paper-unfold { animation: unfold 0.75s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.paper-crumple { animation: crumple 0.65s ease-in both; }
+.paper-unfold .paper-creases { animation: smooth 0.9s ease-out both; }
+.paper-dim { animation: fade-in 0.3s ease-out both; }
+.paper-dim-out { animation: dim-out 0.65s ease-in both; }
+@keyframes dim-out { 60% { opacity: 1; } to { opacity: 0; } }
+@keyframes smooth { from { opacity: 1; } }
+@keyframes unfold {
+  0% { clip-path: polygon(30% 16%, 43% 6%, 57% 13%, 72% 8%, 80% 24%, 94% 35%, 85% 50%, 92% 66%, 78% 77%, 70% 93%, 54% 85%, 39% 94%, 27% 79%, 9% 71%, 17% 52%, 7% 34%); transform: scale(0.1) rotate(-220deg); filter: brightness(0.8); }
+  45% { clip-path: polygon(30% 16%, 43% 6%, 57% 13%, 72% 8%, 80% 24%, 94% 35%, 85% 50%, 92% 66%, 78% 77%, 70% 93%, 54% 85%, 39% 94%, 27% 79%, 9% 71%, 17% 52%, 7% 34%); transform: scale(0.45) rotate(-30deg); filter: brightness(0.9); }
+  72% { clip-path: polygon(8% 7%, 28% 0%, 50% 9%, 74% 2%, 94% 6%, 98% 28%, 91% 50%, 99% 72%, 93% 95%, 73% 99%, 50% 90%, 28% 100%, 5% 93%, 2% 72%, 10% 50%, 1% 27%); transform: scale(0.85) rotate(3deg); }
+  100% { clip-path: polygon(0% 0%, 25% 0%, 50% 0%, 75% 0%, 100% 0%, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0% 100%, 0% 75%, 0% 50%, 0% 25%); transform: none; filter: none; }
+}
+@keyframes crumple {
+  0% { clip-path: polygon(0% 0%, 25% 0%, 50% 0%, 75% 0%, 100% 0%, 100% 25%, 100% 50%, 100% 75%, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0% 100%, 0% 75%, 0% 50%, 0% 25%); transform: none; }
+  30% { clip-path: polygon(8% 7%, 28% 0%, 50% 9%, 74% 2%, 94% 6%, 98% 28%, 91% 50%, 99% 72%, 93% 95%, 73% 99%, 50% 90%, 28% 100%, 5% 93%, 2% 72%, 10% 50%, 1% 27%); transform: scale(0.85) rotate(-4deg); }
+  60% { clip-path: polygon(30% 16%, 43% 6%, 57% 13%, 72% 8%, 80% 24%, 94% 35%, 85% 50%, 92% 66%, 78% 77%, 70% 93%, 54% 85%, 39% 94%, 27% 79%, 9% 71%, 17% 52%, 7% 34%); transform: scale(0.45) rotate(40deg); filter: brightness(0.9); }
+  100% { clip-path: polygon(30% 16%, 43% 6%, 57% 13%, 72% 8%, 80% 24%, 94% 35%, 85% 50%, 92% 66%, 78% 77%, 70% 93%, 54% 85%, 39% 94%, 27% 79%, 9% 71%, 17% 52%, 7% 34%); transform: translateY(-20dvh) scale(0.08) rotate(260deg); filter: brightness(0.8); }
+}
+.ball-settle { animation: settle 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes settle { from { opacity: 0; transform: translateY(-30px) rotate(-120deg) scale(1.6); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-iteration-count: 1 !important;
@@ -200,4 +300,6 @@ body {
   .strip-run { animation: none; }
   .strip-run span { animation: none; }
   .roller { perspective: none; }
+  .quote-char { animation: none; }
+  .shooting { display: none; }
 }

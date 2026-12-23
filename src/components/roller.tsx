@@ -9,11 +9,11 @@ import type { Photo } from "@/lib/types";
 export function Roller({
   photos,
   onChanged,
-  onFavourite,
+  onPatch,
 }: {
   photos: Photo[];
   onChanged: () => Promise<void>;
-  onFavourite: (id: string, value: boolean) => void;
+  onPatch: (id: string, changes: Partial<Photo>) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef(0);
@@ -59,7 +59,7 @@ export function Roller({
             animate={{ y: 0, rotate: 0, opacity: 1 }}
             transition={{ type: "spring", stiffness: 120, damping: 16, delay: i < 5 ? i * 0.14 : 0 }}
           >
-            <PhotoCard photo={photo} onChanged={onChanged} onFavourite={onFavourite} />
+            <PhotoCard photo={photo} onChanged={onChanged} onPatch={onPatch} />
           </motion.div>
         </div>
       ))}
