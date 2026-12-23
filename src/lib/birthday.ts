@@ -1,9 +1,17 @@
-export const BIRTHDAY_QUOTES = [
-  "May your year be full of moments worth keeping.",
-  "Another year, another album of beautiful memories.",
-  "The best is still waiting to be photographed.",
-  "Count your life by smiles, not by years.",
-];
+import "../../public/wishes.js";
+
+declare global {
+  var pgBirthday: { wishes: string[]; pick: (userId: string, year: number) => string };
+}
+
+export const birthdayWish = (userId: string, year: number) => globalThis.pgBirthday.pick(userId, year);
+
+/** Lets the service worker, which has no login, know whose wish to show on this device. */
+export async function rememberForNotifications(userId: string) {
+  if (!("caches" in window)) return;
+  const cache = await caches.open("pg-user");
+  await cache.put("/pg-user-id", new Response(userId));
+}
 
 /** True when today matches the month and day. Feb 29 birthdays celebrate on Feb 28 in other years. */
 export function isBirthday(birthday: string | null, now = new Date()) {

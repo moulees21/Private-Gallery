@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useGallery } from "@/components/providers/gallery";
-import { BIRTHDAY_QUOTES, isBirthday } from "@/lib/birthday";
+import { birthdayWish, isBirthday } from "@/lib/birthday";
 
 const COLORS = ["#F472B6", "#FBBF24", "#34D399", "#60A5FA", "#A78BFA"];
 
@@ -28,7 +28,7 @@ export function BirthdayGreeting() {
       <div className="rise relative max-w-sm rounded-3xl bg-card p-8 text-center shadow-2xl">
         <p className="text-6xl">🎂</p>
         <h2 className="mt-4 text-2xl font-semibold">Happy birthday{profile.name ? `, ${profile.name}` : ""}!</h2>
-        <p className="mt-3 leading-7">{BIRTHDAY_QUOTES[year % BIRTHDAY_QUOTES.length]}</p>
+        <p className="mt-3 leading-7">{birthdayWish(userId, year)}</p>
         <p className="mt-3 text-sm text-ink/75">Warm wishes from Mouleeswaran</p>
         <button type="button" autoFocus className="btn mt-6" onClick={() => { localStorage.setItem(key, "1"); setShow(false); }}>
           Thank you

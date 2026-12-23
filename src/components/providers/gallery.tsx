@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { rememberForNotifications } from "@/lib/birthday";
 import { createClient } from "@/lib/supabase/client";
 import type { Folder, Profile } from "@/lib/types";
 
@@ -65,6 +66,16 @@ export function GalleryProvider({ children }: { children: React.ReactNode }) {
       void supabase.from("profiles").update({ timezone }).eq("id", s.session.user.id).then();
     });
   }, [reload]);
+
+  // Devices that already had notifications on need the id saved too.
+  useEffect(() => {
+    const saved = data?.profile.push_subscription;
+    if (!Array.isArray(saved) || !("serviceWorker" in navigator)) return;
+    void navigator.serviceWorker.getRegistration().then(async (reg) => {
+      const sub = await reg?.pushManager?.getSubscription();
+      if (sub && saved.some((s) => s.endpoint === sub.endpoint)) await rememberForNotifications(data!.userId);
+    });
+  }, [data]);
 
   // Auto-lock when switching apps or tabs.
   useEffect(() => {

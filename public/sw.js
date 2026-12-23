@@ -2,6 +2,8 @@
  * Service worker: offline screen, cached app files and birthday notifications.
  * Photos, pages and Supabase responses are never cached, so nothing private stays behind.
  */
+importScripts("/wishes.js");
+
 const CACHE = "pg-" + (new URL(self.location.href).searchParams.get("v") || "dev");
 
 self.addEventListener("install", (event) => {
@@ -11,7 +13,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== "pg-user").map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -44,25 +46,19 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// The push carries no data, so the message lives here.
-const QUOTES = [
-  "May your year be full of moments worth keeping.",
-  "Another year, another album of beautiful memories.",
-  "The best is still waiting to be photographed.",
-  "Count your life by smiles, not by years.",
-];
+// The push carries no data, so the wish is picked here.
+async function showBirthday() {
+  const saved = await (await caches.open("pg-user")).match("/pg-user-id");
+  const userId = saved ? await saved.text() : "";
+  await self.registration.showNotification("Happy birthday! 🎂", {
+    body: `${self.pgBirthday.pick(userId, new Date().getFullYear())} With love, Mouleeswaran`,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: "birthday",
+  });
+}
 
-self.addEventListener("push", (event) => {
-  const quote = QUOTES[new Date().getFullYear() % QUOTES.length];
-  event.waitUntil(
-    self.registration.showNotification("Happy birthday! 🎂", {
-      body: `Warm wishes from Mouleeswaran. “${quote}”`,
-      icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
-      tag: "birthday",
-    }),
-  );
-});
+self.addEventListener("push", (event) => event.waitUntil(showBirthday()));
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

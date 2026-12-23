@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useGallery } from "@/components/providers/gallery";
+import { rememberForNotifications } from "@/lib/birthday";
 import { createClient } from "@/lib/supabase/client";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -51,6 +52,7 @@ export function BirthdayNotifications() {
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toBytes(PUBLIC_KEY) });
       // Keep up to five devices per person.
       await store([...saved.filter((s) => s.endpoint !== sub.endpoint), sub.toJSON()].slice(-5));
+      await rememberForNotifications(userId);
       setEndpoint(sub.endpoint);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Could not change notifications.");
