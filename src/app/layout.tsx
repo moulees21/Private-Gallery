@@ -1,31 +1,47 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AppMenu } from "@/components/app-menu";
+import { Background } from "@/components/background";
+import { Intro } from "@/components/intro";
+import { Motion } from "@/components/motion";
+import { ThemeProvider } from "@/components/providers/theme";
+import { UpdateBanner } from "@/components/pwa";
+import { ThemePicker } from "@/components/theme-picker";
+import { BOOT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Private Gallery",
   description:
     "A private photo gallery for a small circle of friends and family. Each person only sees their own photos.",
+  applicationName: "Private Gallery",
+  appleWebApp: { capable: true, title: "Gallery", statusBarStyle: "black-translucent" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+  robots: { index: false, follow: false },
 };
+
+export const viewport: Viewport = { themeColor: "#0F172A" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-ink">
-        {children}
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col text-ink">
+        <Motion>
+          <ThemeProvider>
+            <Intro />
+            <Background />
+            <UpdateBanner />
+            <AppMenu />
+            {children}
+            <ThemePicker />
+          </ThemeProvider>
+        </Motion>
       </body>
     </html>
   );

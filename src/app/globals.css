@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
-/* Midnight Calm is the default look. Later themes will swap these variables. */
+/* Midnight Calm is the default. src/lib/themes.ts swaps these variables. */
 :root {
   --background: #0f172a;
   --card: #1e293b;
   --accent: #818cf8;
-  --ink: #f8fafc;
+  --on-accent: #0f172a;
+  --ink: #f1f5f9;
+  --glow1: #3730a3;
+  --glow2: #7c3aed;
+  --glow3: #0f766e;
+  --star: #ffffff;
+  --folder-radius: 2rem;
+  --drift: 34s;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-ink: var(--ink);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -21,4 +30,174 @@ body {
   background: var(--background);
   color: var(--ink);
   font-family: var(--font-sans), sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-accent px-5 font-semibold text-on-accent transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-ink/25 px-5 font-medium text-ink transition hover:bg-ink/10;
+  }
+  .icon-btn {
+    @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-card/80 text-ink transition hover:brightness-125;
+  }
+  .label {
+    @apply flex flex-col gap-1.5 text-sm font-medium;
+  }
+  .field {
+    @apply min-h-11 w-full rounded-2xl border border-ink/20 bg-background/70 px-4 text-base font-normal text-ink outline-none focus:border-accent;
+  }
+  .link {
+    @apply text-ink underline decoration-accent underline-offset-4;
+  }
+}
+
+/* Mixed with the text colour so small accent text stays readable on light themes. */
+.text-accent { color: color-mix(in srgb, var(--accent) 65%, var(--ink)); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- background ---------- */
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+  background: radial-gradient(circle, var(--c) 0%, color-mix(in srgb, var(--c) 55%, transparent) 30%, transparent 70%);
+  will-change: transform;
+  animation: drift var(--drift) ease-in-out infinite alternate;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--star);
+  box-shadow: 0 0 6px var(--star);
+  animation: twinkle 4s ease-in-out infinite;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 25%, transparent), transparent 70%);
+  animation: float 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate3d(-12%, -10%, 0) scale(1); }
+  50% { transform: translate3d(14%, 8%, 0) scale(1.15); }
+  to { transform: translate3d(4%, 18%, 0) scale(0.95); }
+}
+@keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 0.95; transform: scale(1.1); } }
+@keyframes float { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(30px, -60px, 0); } }
+
+/* ---------- popups ---------- */
+.rise { animation: rise 0.35s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- home ---------- */
+.folder-card {
+  border-radius: var(--folder-radius);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--card) 85%, var(--accent)), var(--card) 65%);
+  box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  color: var(--star);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sparks:hover .spark { animation: spark 1.1s ease-out infinite; }
+}
+@keyframes spark {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-90px) scale(0.4); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-175px) scale(1.1); }
+}
+.strip-run { animation: strip 16s linear both; }
+.strip-run span { display: inline-block; white-space: pre; animation: wave 1.8s ease-in-out infinite; }
+@keyframes strip {
+  0% { transform: translateX(-100%); opacity: 0; }
+  8% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateX(var(--strip-end)); opacity: 0; }
+}
+@keyframes wave { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* ---------- photos ---------- */
+.roller {
+  height: calc(100dvh - 11rem);
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  perspective: 1100px;
+  scrollbar-width: none;
+}
+.roller-item { scroll-snap-align: center; transform-style: preserve-3d; will-change: transform, opacity; }
+.heart {
+  position: absolute;
+  pointer-events: none;
+  font-size: 1.6rem;
+  animation: heart 0.9s ease-out forwards;
+}
+@keyframes heart {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(0.4); }
+  to { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3); }
+}
+.confetti {
+  position: absolute;
+  top: -5%;
+  width: 10px;
+  height: 16px;
+  animation: confetti 3.6s linear infinite;
+}
+@keyframes confetti { to { transform: translate3d(40px, 110vh, 0) rotate(720deg); } }
+
+/* ---------- opening animation (about 4 seconds) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: linear-gradient(180deg, #1e1b4b, #4c1d95 65%, #7c3aed);
+  animation: intro-out 0.6s ease-in 3.6s forwards;
+}
+.intro-seen .intro { display: none; }
+.intro .star { background: #fff; box-shadow: 0 0 6px #fff; }
+.bird { animation: fly 7s linear infinite; }
+.person { animation: walk 3s ease-in-out both; transform-box: fill-box; transform-origin: bottom center; }
+.head { animation: look 3s ease-in-out both; }
+.door-leaf { transform-box: fill-box; transform-origin: left center; animation: door 3.3s ease-in-out both; }
+.lock-glow { opacity: 0; animation: lock 0.7s ease-out 3.15s both; transform-box: fill-box; transform-origin: center; }
+@keyframes fly { from { transform: translateX(-20px); } to { transform: translateX(360px) translateY(-30px); } }
+@keyframes walk {
+  0% { transform: translateX(-120px); opacity: 0; }
+  10% { opacity: 1; }
+  36%, 70% { transform: translateX(0) scale(1); opacity: 1; }
+  100% { transform: translate(34px, -6px) scale(0.82); opacity: 0; }
+}
+@keyframes look {
+  0%, 38% { transform: translateX(0); }
+  44%, 52% { transform: translateX(-6px); }
+  58%, 68% { transform: translateX(6px); }
+  74%, 100% { transform: translateX(0); }
+}
+@keyframes door { 0%, 60% { transform: scaleX(0.72); } 80% { transform: scaleX(0.45); } 100% { transform: scaleX(1); } }
+@keyframes lock { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .intro, .confetti { display: none; }
+  .strip-run { animation: none; }
+  .strip-run span { animation: none; }
+  .roller { perspective: none; }
 }
