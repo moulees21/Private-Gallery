@@ -1,33 +1,9 @@
+import { compressImage } from "@/lib/compress";
 import { getPublicSupabaseEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 import type { Photo } from "@/lib/types";
 
 const BUCKET = "photos";
-const MAX_SIDE = 1600;
-
-/** Resize and re-encode in the browser to save storage. This also drops location data. */
-export async function compressImage(file: File): Promise<Blob> {
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw new Error(`"${file.name}" is not an image this browser can read. Try a JPG or PNG.`);
-  }
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
-  const encode = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.82));
-  let blob = await encode("image/webp");
-  // Some browsers silently return PNG when they cannot write WebP.
-  if (!blob || blob.type !== "image/webp") blob = await encode("image/jpeg");
-  if (!blob) throw new Error(`Could not process "${file.name}".`);
-  return blob;
-}
 
 /** XHR instead of fetch so we can show real upload progress. */
 function uploadWithProgress(path: string, blob: Blob, token: string, onProgress: (f: number) => void) {
@@ -58,7 +34,7 @@ export async function uploadPhoto(
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error("Please log in again.");
 
-  const extension = blob.type === "image/webp" ? "webp" : "jpg";
+  const extension = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
   const path = `${userId}/${folderId}/${crypto.randomUUID()}.${extension}`;
   await uploadWithProgress(path, blob, data.session.access_token, onProgress);
 

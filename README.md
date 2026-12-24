@@ -8,6 +8,12 @@ A private photo website for a small circle of friends and family. Each person on
 
 https://loom-memories.vercel.app
 
+## Photo uploads
+
+Photos are compressed in the browser before upload: the longest side is at most 2048 pixels and the
+file is usually about 500 KB or less. An upload is never bigger than the original, photos stay the
+right way up, and location details are removed. Photos uploaded earlier are not changed.
+
 ## Run it on your computer
 
 ```bash
